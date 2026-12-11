@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-12-11
+
+### Modificato
+- Rimosso il supporto a Laravel 11: fuori supporto e con vulnerabilità note non corrette.
+  Il pacchetto richiede ora Laravel 12 o 13 (il nucleo resta utilizzabile senza Laravel).
+
 ## [0.1.0] - 2026-12-11
 
 ### Aggiunto

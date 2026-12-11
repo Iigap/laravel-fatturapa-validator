@@ -18,11 +18,11 @@
         "ext-libxml": "*"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "orchestra/testbench": "^10.0 || ^11.0",
         "phpunit/phpunit": "^11.0 || ^12.0"
     },
     "conflict": {
-        "illuminate/support": "<11.0"
+        "illuminate/support": "<12.0"
     },
     "suggest": {
         "illuminate/support": "Per l'integrazione Laravel (service provider, facade, regola di validazione, comando artisan)"

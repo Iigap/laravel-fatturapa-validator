@@ -18,7 +18,7 @@ Formati supportati:
 | FPR12 – fattura ordinaria verso privati | `FatturaElettronica` | v1.2.3 |
 | FSM10 – fattura semplificata | `FatturaElettronicaSemplificata` | v1.0.2 |
 
-Il nucleo non dipende da Laravel: si può usare in qualsiasi progetto PHP ≥ 8.2. Con Laravel (11, 12, 13) si registra da solo tramite package discovery.
+Il nucleo non dipende da Laravel: si può usare in qualsiasi progetto PHP ≥ 8.2. Con Laravel (12, 13) si registra da solo tramite package discovery.
 
 ## Installazione
 
