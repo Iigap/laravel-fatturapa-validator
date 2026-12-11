@@ -1,0 +1,58 @@
+{
+    "name": "iigap/laravel-fatturapa-validator",
+    "description": "Validazione dei file XML di fattura elettronica (FatturaPA ordinaria FPA12/FPR12 e semplificata FSM10): schema XSD e controlli semantici del Sistema di Interscambio. Integrazione Laravel inclusa.",
+    "type": "library",
+    "license": "LicenseRef-MIT-Commons-Clause",
+    "keywords": [
+        "fatturapa",
+        "fattura elettronica",
+        "sdi",
+        "xml",
+        "xsd",
+        "laravel",
+        "validation"
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-libxml": "*"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "conflict": {
+        "illuminate/support": "<11.0"
+    },
+    "suggest": {
+        "illuminate/support": "Per l'integrazione Laravel (service provider, facade, regola di validazione, comando artisan)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Iigap\\FatturaPaValidator\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Iigap\\FatturaPaValidator\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Iigap\\FatturaPaValidator\\Laravel\\FatturaPaValidatorServiceProvider"
+            ],
+            "aliases": {
+                "FatturaPa": "Iigap\\FatturaPaValidator\\Laravel\\Facades\\FatturaPa"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
