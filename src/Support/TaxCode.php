@@ -18,11 +18,11 @@ final class TaxCode
         'U' => 16, 'V' => 10, 'W' => 22, 'X' => 25, 'Y' => 24, 'Z' => 23,
     ];
 
-    private const CF_PATTERN = '/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/';
+    private const CF_PATTERN = '/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/D';
 
     public static function isValidPartitaIva(string $value): bool
     {
-        if (preg_match('/^\d{11}$/', $value) !== 1 || $value === '00000000000') {
+        if (preg_match('/^\d{11}$/D', $value) !== 1 || $value === '00000000000') {
             return false;
         }
 

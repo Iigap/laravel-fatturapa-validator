@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Iigap\FatturaPaValidator\FatturaValidator;
 use Iigap\FatturaPaValidator\ValidationResult;
+use Iigap\FatturaPaValidator\ValidatorException;
 use SplFileInfo;
 
 /**
@@ -23,7 +24,16 @@ final class ValidFatturaXml implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $result = self::run($value);
+        try {
+            $result = self::run($value);
+        } catch (ValidatorException $e) {
+            // Errore di configurazione o di lettura: il dettaglio (percorsi inclusi)
+            // va nei log, non nel messaggio mostrato all'utente.
+            report($e);
+            $fail('Impossibile verificare il campo :attribute in questo momento.');
+
+            return;
+        }
 
         if ($result === null) {
             $fail('Il campo :attribute deve contenere un file o un testo XML.');
@@ -43,7 +53,13 @@ final class ValidFatturaXml implements ValidationRule
 
     public static function passes(mixed $value): bool
     {
-        return self::run($value)?->isValid() ?? false;
+        try {
+            return self::run($value)?->isValid() ?? false;
+        } catch (ValidatorException $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     private static function run(mixed $value): ?ValidationResult

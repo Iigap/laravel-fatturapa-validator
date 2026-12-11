@@ -29,6 +29,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -40,6 +42,9 @@ jobs:
         run: |
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Controllo vulnerabilità dipendenze
+        run: composer audit
 
       - name: Test
         run: vendor/bin/phpunit

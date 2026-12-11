@@ -175,6 +175,17 @@ Un esito positivo riduce drasticamente gli scarti ma non garantisce l'accettazio
 
 Gli XSD ufficiali importano lo schema XML-DSig dal sito del W3C. Per lavorare offline il pacchetto usa una copia locale minimale (`resources/schemas/xmldsig-core-schema.xsd`) che accetta un eventuale `ds:Signature` senza verificarne la struttura. Per una verifica completa si può sostituire quel file con lo schema ufficiale W3C.
 
+## Sicurezza
+
+Il pacchetto è pensato per validare file ricevuti da fonti non fidate (upload, fornitori, API):
+
+- **XXE e "billion laughs":** le dichiarazioni `DOCTYPE` sono rifiutate (anche in UTF-16/UTF-32) e libxml non accede mai alla rete.
+- **Esaurimento risorse:** file oltre i 5 MB (limite SdI) rifiutati senza leggerli per intero; documenti con più di 1000 attributi rifiutati prima del parsing (le versioni di libxml precedenti alla 2.12 li elaborano in tempo quadratico); profondità di annidamento limitata da libxml.
+- **Messaggi di errore:** riportano porzioni del file analizzato, quindi testo scelto da chi lo invia. Vanno mostrati con escape (in Blade `{{ }}` lo fa già). Gli errori di configurazione della regola Laravel finiscono nei log, non nel messaggio all'utente.
+- **Schemi personalizzati** (`schemas` nella configurazione): devono essere file locali fidati. Un XSD può importare altri schemi anche da URL remoti.
+
+Per segnalare una vulnerabilità scrivere privatamente agli autori tramite GitHub (*Security → Report a vulnerability*) invece di aprire una issue pubblica.
+
 ## Test
 
 ```bash

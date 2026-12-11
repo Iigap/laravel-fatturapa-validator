@@ -21,6 +21,33 @@ final class XmlLoader
     /** Limite dimensionale dei file accettati dallo SdI. */
     public const MAX_BYTES = 5 * 1024 * 1024;
 
+    /** Byte da leggere da un file: il limite più il BOM e un byte per riconoscere il superamento. */
+    public const MAX_READ_BYTES = self::MAX_BYTES + 4;
+
+    /**
+     * Numero massimo di attributi nel documento. Una fattura ne usa poche decine
+     * (radice e firma); libxml < 2.12 impiega tempo quadratico sugli attributi di
+     * uno stesso elemento, quindi un file con migliaia di attributi blocca la CPU.
+     */
+    public const MAX_ATTRIBUTES = 1000;
+
+    private const XML_SPACE = '\\x09\\x0A\\x0D\\x20';
+
+    /** Spazio, nome, "=", virgoletta: la forma di ogni attributo XML. */
+    private const ATTRIBUTE_PATTERN = '/[' . self::XML_SPACE . '][^' . self::XML_SPACE . '=<>"\']++[' . self::XML_SPACE . ']*+=[' . self::XML_SPACE . ']*+["\']/';
+
+    /** Firme iniziali delle codifiche non compatibili con ASCII riconosciute da libxml. */
+    private const WIDE_ENCODINGS = [
+        "\x00\x00\xFE\xFF" => 'UTF-32BE',
+        "\xFF\xFE\x00\x00" => 'UTF-32LE',
+        "\x00\x00\x00<" => 'UTF-32BE',
+        "<\x00\x00\x00" => 'UTF-32LE',
+        "\xFE\xFF" => 'UTF-16BE',
+        "\xFF\xFE" => 'UTF-16LE',
+        "\x00<" => 'UTF-16BE',
+        "<\x00" => 'UTF-16LE',
+    ];
+
     /**
      * @return array{0: ?DOMDocument, 1: list<ValidationIssue>}
      */
@@ -38,6 +65,11 @@ final class XmlLoader
 
         if (preg_match('/<!DOCTYPE/i', $xml) === 1) {
             return [null, [ValidationIssue::error(self::CODE, 'Dichiarazioni DOCTYPE non ammesse nel file fattura.')]];
+        }
+
+        $issue = $this->checkStructureLimits($xml);
+        if ($issue !== null) {
+            return [null, [$issue]];
         }
 
         return $this->parse($xml);
@@ -96,6 +128,45 @@ final class XmlLoader
                 static fn (LibXMLError $e): bool => $e->level !== LIBXML_ERR_WARNING,
             )),
         );
+    }
+
+    /**
+     * Controllo testuale prima del parsing, per non consegnare a libxml input
+     * costruiti per esaurire la CPU.
+     */
+    private function checkStructureLimits(string $xml): ?ValidationIssue
+    {
+        $text = $this->toAsciiCompatible($xml);
+        if ($text === null) {
+            return ValidationIssue::error(self::CODE, 'Codifica del file non riconosciuta: usare UTF-8.');
+        }
+
+        $attributes = preg_match_all(self::ATTRIBUTE_PATTERN, $text);
+        if ($attributes === false || $attributes > self::MAX_ATTRIBUTES) {
+            return ValidationIssue::error(
+                self::CODE,
+                'Il file contiene troppi attributi XML (oltre ' . self::MAX_ATTRIBUTES . '): struttura non compatibile con una fattura elettronica.',
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Restituisce un testo in cui i caratteri di markup (<, >, =, virgolette, spazi)
+     * sono i byte ASCII corrispondenti: converte UTF-16/UTF-32 in UTF-8, lascia
+     * com'è un input compatibile con ASCII (UTF-8, ISO-8859-*), null se la codifica
+     * non è riconosciuta.
+     */
+    private function toAsciiCompatible(string $xml): ?string
+    {
+        foreach (self::WIDE_ENCODINGS as $signature => $encoding) {
+            if (str_starts_with($xml, $signature)) {
+                return mb_convert_encoding($xml, 'UTF-8', $encoding);
+            }
+        }
+
+        return str_starts_with(ltrim($xml), '<') && ! str_contains($xml, "\x00") ? $xml : null;
     }
 
     private function stripBom(string $xml): string

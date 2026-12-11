@@ -83,6 +83,66 @@ final class FatturaValidatorTest extends FixtureTestCase
         $this->assertStringContainsString('5 MB', $result->errors()[0]->message);
     }
 
+    private static function xmlConAttributi(int $count): string
+    {
+        $attributes = implode(' ', array_map(static fn (int $i): string => "a{$i}=\"1\"", range(1, $count)));
+
+        return '<?xml version="1.0"?><x ' . $attributes . '/>';
+    }
+
+    public function test_troppi_attributi_rifiutati_prima_del_parsing(): void
+    {
+        $start = microtime(true);
+        $result = $this->validator()->validate(self::xmlConAttributi(20000));
+
+        $this->assertSame(['00200'], $result->codes());
+        $this->assertStringContainsString('attributi', $result->errors()[0]->message);
+        $this->assertLessThan(0.5, microtime(true) - $start);
+    }
+
+    public function test_troppi_attributi_in_utf16_rifiutati_prima_del_parsing(): void
+    {
+        $xml = str_replace('version="1.0"', 'version="1.0" encoding="UTF-16"', self::xmlConAttributi(20000));
+        $utf16 = "\xFF\xFE" . mb_convert_encoding($xml, 'UTF-16LE', 'UTF-8');
+
+        $start = microtime(true);
+        $result = $this->validator()->validate($utf16);
+
+        $this->assertSame(['00200'], $result->codes());
+        $this->assertStringContainsString('attributi', $result->errors()[0]->message);
+        $this->assertLessThan(0.5, microtime(true) - $start);
+    }
+
+    public function test_fattura_in_utf16_accettata(): void
+    {
+        $xml = preg_replace('/encoding="[^"]+"/', 'encoding="UTF-16"', self::fixture(self::ORDINARIA));
+        $utf16 = "\xFF\xFE" . mb_convert_encoding((string) $xml, 'UTF-16LE', 'UTF-8');
+
+        $this->assertTrue($this->validator()->validate($utf16)->isValid());
+    }
+
+    public function test_attributi_finti_nel_testo_non_contano_se_pochi(): void
+    {
+        $xml = str_replace('<Descrizione>', '<Descrizione>misura a="1" b="2" ', self::fixture(self::ORDINARIA));
+
+        $this->assertTrue($this->validator()->validate($xml)->isValid());
+    }
+
+    public function test_file_oltre_5_mb_rifiutato_senza_leggerlo(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'fpa');
+        file_put_contents($path, str_repeat(' ', 5 * 1024 * 1024 + 1));
+
+        try {
+            $result = $this->validator()->validateFile($path);
+        } finally {
+            unlink($path);
+        }
+
+        $this->assertSame(['00200'], $result->codes());
+        $this->assertStringContainsString('5 MB', $result->errors()[0]->message);
+    }
+
     public function test_errori_di_formato_non_ignorabili(): void
     {
         $result = $this->validator()->withIgnoredCodes(['00200'])->validate('<non-chiuso>');

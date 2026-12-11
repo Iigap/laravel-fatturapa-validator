@@ -19,6 +19,7 @@ final class TaxCodeTest extends TestCase
             'tutti zeri' => ['00000000000', false],
             'troppo corta' => ['1234567890', false],
             'con lettere' => ['0123456789A', false],
+            'a capo finale' => ["01234567897\n", false],
         ];
     }
 
@@ -37,6 +38,7 @@ final class TaxCodeTest extends TestCase
             'numerico (società)' => ['01234567897', true],
             'numerico errato' => ['01234567890', false],
             'formato errato' => ['RSSMRA80Z01H501U', false],
+            'a capo finale' => ["RSSMRA80A01H501U\n", false],
         ];
     }
 

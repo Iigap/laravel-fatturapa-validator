@@ -17,7 +17,8 @@ return [
     /*
     | Percorsi XSD alternativi (null = schemi inclusi nel pacchetto, v1.2.3).
     | Utile per adottare nuove versioni delle specifiche prima di un rilascio
-    | del pacchetto.
+    | del pacchetto. Usare solo file locali fidati: un XSD può importare
+    | altri schemi da URL remoti.
     */
     'schemas' => [
         'FPA12' => null,

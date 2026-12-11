@@ -15,7 +15,8 @@
     "require": {
         "php": "^8.2",
         "ext-dom": "*",
-        "ext-libxml": "*"
+        "ext-libxml": "*",
+        "ext-mbstring": "*"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0 || ^11.0",

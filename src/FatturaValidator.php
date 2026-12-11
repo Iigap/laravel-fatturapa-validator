@@ -112,7 +112,8 @@ final class FatturaValidator
             throw new ValidatorException("File non trovato o non leggibile: {$path}");
         }
 
-        $xml = file_get_contents($path);
+        // Lettura limitata: un file oltre i 5 MB viene rifiutato senza caricarlo tutto in memoria.
+        $xml = file_get_contents($path, false, null, 0, XmlLoader::MAX_READ_BYTES);
         if ($xml === false) {
             throw new ValidatorException("Impossibile leggere il file: {$path}");
         }

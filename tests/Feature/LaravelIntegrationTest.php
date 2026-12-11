@@ -76,6 +76,17 @@ final class LaravelIntegrationTest extends TestCase
         $this->assertTrue($validator->fails());
     }
 
+    public function test_regola_con_errore_di_configurazione_non_espone_percorsi(): void
+    {
+        $this->app['config']->set('fatturapa-validator.schemas.FPR12', '/schema/riservato/inesistente.xsd');
+        $this->app->forgetInstance(FatturaValidator::class);
+
+        $validator = Validator::make(['xml' => self::fixture('ordinaria_fpr12.xml')], ['xml' => [new ValidFatturaXml()]]);
+
+        $this->assertTrue($validator->fails());
+        $this->assertStringNotContainsString('riservato', $validator->errors()->first('xml'));
+    }
+
     public function test_regola_stringa_fatturapa(): void
     {
         $this->assertTrue(Validator::make(['xml' => self::fixture('ordinaria_fpa12.xml')], ['xml' => 'fatturapa'])->passes());
